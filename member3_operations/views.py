@@ -161,7 +161,8 @@ def dashboard(request):
     findings = VulnerabilityFinding.objects.filter(scan_id__in=ids)
     sev = {r["severity"]: r["total"] for r in findings.values("severity").annotate(total=Count("id"))}
     return render(request, "member3_operations/dashboard.html", {
-        "target_count": targets.count(), "scan_count": scans.count(),
+        "target_count": targets.count(), "targets": targets.select_related("owner")[:10],
+        "scan_count": scans.count(),
         "finding_count": findings.count(),
         "open_finding_count": findings.filter(status="open").count(),
         "critical_count": sev.get("critical", 0), "high_count": sev.get("high", 0),

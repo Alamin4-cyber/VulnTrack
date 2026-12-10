@@ -74,3 +74,18 @@ USE_CELERY = False
 CELERY_BROKER_URL = "redis://localhost:6379/0"
 CELERY_RESULT_BACKEND = "redis://localhost:6379/0"
 VULNTRACK_DEMO_MODE = True
+# Q2 — Email notifications: console backend by default (demo/dev: the email is
+# printed to the server log instead of being sent). For real delivery set:
+#   VULNTRACK_EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+#   VULNTRACK_EMAIL_HOST / VULNTRACK_EMAIL_PORT / VULNTRACK_EMAIL_USER /
+#   VULNTRACK_EMAIL_PASSWORD / VULNTRACK_FROM_EMAIL
+import os
+EMAIL_BACKEND = os.environ.get(
+    "VULNTRACK_EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
+EMAIL_HOST = os.environ.get("VULNTRACK_EMAIL_HOST", "smtp.gmail.com")
+EMAIL_PORT = int(os.environ.get("VULNTRACK_EMAIL_PORT", "587"))
+EMAIL_USE_TLS = os.environ.get("VULNTRACK_EMAIL_TLS", "True") == "True"
+EMAIL_HOST_USER = os.environ.get("VULNTRACK_EMAIL_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("VULNTRACK_EMAIL_PASSWORD", "")
+DEFAULT_FROM_EMAIL = os.environ.get(
+    "VULNTRACK_FROM_EMAIL", "VulnTrack <noreply@vulntrack.local>")

@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -10,7 +11,8 @@ from django.utils import timezone
 from .forms import ProfileForm, RegisterForm, TargetForm
 from .models import Target, UserProfile, ScanComparison
 from .utils import can_scan, visible_targets
-from .comparison import build_comparison_data
+from .comparison import build_comparison_data, security_score_for_scan
+from member3_operations.services.reporting import generate_comparison_report
 from .forms import ComparisonForm
 
 
@@ -190,4 +192,21 @@ def comparison_detail(request, pk):
     comparison = get_object_or_404(
         ScanComparison.objects.filter(target__in=visible_targets(request.user)).select_related("target"), pk=pk,
     )
-    return render(request, "member1_core/comparison_detail.html", {"comparison": comparison})
+    return render(request, "member1_core/comparison_detail.html", {
+        "comparison": comparison,
+        "base_score": security_score_for_scan(comparison.base_scan_id),
+        "compare_score": security_score_for_scan(comparison.compare_scan_id),
+    })
+
+
+@login_required
+def comparison_report(request, pk):
+    """Q3 — download the comparison as a PDF report."""
+    comparison = get_object_or_404(
+        ScanComparison.objects.filter(target__in=visible_targets(request.user)).select_related("target"), pk=pk,
+    )
+    pdf = generate_comparison_report(comparison, request.user)
+    response = HttpResponse(pdf, content_type="application/pdf")
+    response["Content-Disposition"] = (
+        f'attachment; filename="vulntrack-comparison-{comparison.pk}.pdf"')
+    return response

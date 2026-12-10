@@ -4,6 +4,7 @@
 <h3>Comparison — {{ comparison.target.name }}</h3>
 <p class="text-muted">Scan #{{ comparison.base_scan_id }} → Scan #{{ comparison.compare_scan_id }}</p>
 <p>{{ comparison.summary }}</p>
+<p><strong>Security score:</strong> Scan #{{ comparison.base_scan_id }}: {{ base_score }}/100 &rarr; Scan #{{ comparison.compare_scan_id }}: {{ compare_score }}/100</p>
 
 <div class="row g-3">
   <div class="col-md-3"><div class="card"><div class="card-body"><h6>New findings</h6><h3>{{ comparison.result.counts.new }}</h3></div></div></div>
@@ -29,5 +30,6 @@
     {% empty %}<li class="list-group-item text-muted">None</li>{% endfor %}
   </ul>
 </div>
+<a class="btn btn-primary mt-2" href="{% url 'member1_core:comparison_report' comparison.pk %}">Generate comparison report (PDF)</a>
 <a class="btn btn-link mt-2" href="{% url 'member1_core:comparison_list' %}">Back</a>
 {% endblock %}

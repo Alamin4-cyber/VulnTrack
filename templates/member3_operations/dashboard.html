@@ -16,7 +16,7 @@
   </div>
 </div>
 
-<div class="row g-3 mb-3">
+<div class="row g-3 mb-3" id="overview">
   <!-- Targets Card -->
   <div class="col-md-3">
     <a href="{% url 'member1_core:target_list' %}" class="text-decoration-none">
@@ -67,6 +67,26 @@
   </div>
 </div>
 
+<!-- Q1: Targets section on the dashboard (jump target for the top navbar) -->
+<div class="card mb-3" id="targets">
+  <div class="card-header d-flex justify-content-between">
+    <span>Targets</span><a class="small" href="{% url 'member1_core:target_list' %}">View all</a>
+  </div>
+  <table class="table table-sm mb-0">
+    <thead><tr><th>Name</th><th>Domain</th><th>Owner</th><th>Authorization</th></tr></thead>
+    <tbody>
+      {% for t in targets %}
+        <tr>
+          <td><a href="{% url 'member1_core:target_detail' t.pk %}">{{ t.name }}</a></td>
+          <td>{{ t.domain }}</td>
+          <td>{{ t.owner }}</td>
+          <td>{% if t.is_authorized %}Authorized{% else %}Not authorized{% endif %}</td>
+        </tr>
+      {% empty %}<tr><td colspan="4" class="text-muted">No targets.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+
 <div class="row g-3">
   <div class="col-lg-4">
     <div class="card"><div class="card-header">Severity</div>
@@ -85,7 +105,7 @@
     </div>
   </div>
   <div class="col-lg-8">
-    <div class="card"><div class="card-header d-flex justify-content-between">
+    <div class="card" id="scans"><div class="card-header d-flex justify-content-between">
       <span>Recent scans</span><a class="small" href="{% url 'member3_operations:scan_list' %}">View all</a>
     </div>
       <table class="table table-sm mb-0">
@@ -102,7 +122,7 @@
         </tbody>
       </table>
     </div>
-    <div class="card mt-3"><div class="card-header">Recent findings</div>
+    <div class="card mt-3" id="findings"><div class="card-header">Recent findings</div>
       <table class="table table-sm mb-0">
         <thead><tr><th>Severity</th><th>Title</th><th>Target</th></tr></thead>
         <tbody>

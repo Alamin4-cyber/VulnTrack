@@ -357,10 +357,17 @@
        Page layout and helpers
        ========================================================== */
     .main-content {
-      margin-left: 264px;
-      padding: 40px 48px;
+      margin-left: 0;
+      padding: 32px 48px 40px;
       min-height: 100vh;
     }
+
+    /* Q1: top navigation bar (replaces the sidebar) */
+    html { scroll-padding-top: 76px; }
+    .vt-topnav { background: var(--bg-sidebar); border-bottom: 1px solid var(--border-color); }
+    .vt-topnav .navbar-brand { color: #fff; font-weight: 600; }
+    .vt-topnav .nav-link { color: var(--text-muted); }
+    .vt-topnav .nav-link:hover { color: #fff; }
 
     .page { max-width: 1280px; margin: 0 auto; }
 
@@ -405,66 +412,44 @@
     @media (max-width: 991px) {
       .sidebar { transform: translateX(-100%); transition: transform 0.25s ease; }
       .sidebar.show { transform: translateX(0); box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.55); }
-      .main-content { margin-left: 0; padding: 72px 20px 24px; }
+      .main-content { margin-left: 0; padding: 20px 20px 24px; }
       .mobile-toggle { display: block; position: fixed; top: 14px; right: 14px; z-index: 1100; }
     }
   </style>
 </head>
 <body>
 
-<!-- Mobile Menu Toggle -->
-<button class="btn btn-primary mobile-toggle" type="button" aria-label="Toggle navigation"
-        onclick="document.querySelector('.sidebar').classList.toggle('show')">
-  <i class="bi bi-list"></i>
-</button>
-
-<!-- Sidebar -->
-<nav class="sidebar" aria-label="Main navigation">
-  <a href="/" class="sidebar-brand">
-    <i class="bi bi-shield-shaded"></i> VulnTrack
-  </a>
-
-  {% if user.is_authenticated %}
-    <div class="nav-category">Platform</div>
-    <a href="/" class="sidebar-link {% if request.path == '/' %}active{% endif %}">
-      <i class="bi bi-grid-1x2"></i> Dashboard
-    </a>
-    <a href="{% url 'member1_core:target_list' %}" class="sidebar-link {% if 'targets' in request.path %}active{% endif %}">
-      <i class="bi bi-crosshair"></i> Targets
-    </a>
-    <a href="{% url 'member1_core:comparison_list' %}" class="sidebar-link {% if 'comparisons' in request.path %}active{% endif %}">
-      <i class="bi bi-arrow-left-right"></i> Comparisons
-    </a>
-
-    <div class="nav-category">Analysis</div>
-    <a href="{% url 'member2_assessment:profile_list' %}" class="sidebar-link">
-      <i class="bi bi-sliders"></i> Scan Profiles
-    </a>
-    <a href="{% url 'member3_operations:scan_list' %}" class="sidebar-link">
-      <i class="bi bi-radar"></i> Operations
-    </a>
-
-    <!-- User Profile (Bottom of Sidebar) -->
-    <div class="sidebar-user">
-      <div class="d-flex align-items-center mb-3">
-        <div class="avatar me-3">{{ user.username|first|upper }}</div>
-        <div>
-          <div class="fw-semibold text-white" style="font-size: 0.9rem;">{{ user.username }}</div>
-          <div class="text-muted" style="font-size: 0.78rem;">{{ user.profile.get_role_display|default:"User" }}</div>
-        </div>
-      </div>
-      <div class="d-flex gap-2">
-        <a href="{% url 'member1_core:profile' %}" class="btn btn-outline-secondary w-100" style="font-size:0.82rem;">Profile</a>
-        <form method="post" action="{% url 'member1_core:logout' %}" class="w-100 m-0">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-outline-danger w-100" style="font-size:0.82rem;">Logout</button>
-        </form>
-      </div>
+<!-- Top Navigation Bar (Q1: replaces the sidebar — sections live on one page, navbar jumps to them) -->
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top vt-topnav" aria-label="Main navigation">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="/"><i class="bi bi-shield-shaded"></i> VulnTrack</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#vtNav"
+            aria-controls="vtNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="vtNav">
+      {% if user.is_authenticated %}
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="/#overview">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="/#targets">Targets</a></li>
+        <li class="nav-item"><a class="nav-link" href="/#scans">Scans</a></li>
+        <li class="nav-item"><a class="nav-link" href="/#findings">Findings</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'member3_operations:report_list' %}">Reports</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'member1_core:comparison_list' %}">Comparisons</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'member3_operations:notification_list' %}">Notifications</a></li>
+      </ul>
+      <span class="navbar-text me-3"><i class="bi bi-person-circle"></i> {{ user.username }}</span>
+      <form method="post" action="{% url 'member1_core:logout' %}" class="m-0">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger btn-sm">Logout</button>
+      </form>
+      {% else %}
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="{% url 'member1_core:login' %}">Login</a></li>
+      </ul>
+      {% endif %}
     </div>
-  {% else %}
-    <div class="nav-category">Access</div>
-    <a href="{% url 'member1_core:login' %}" class="sidebar-link"><i class="bi bi-box-arrow-in-right"></i> Login</a>
-  {% endif %}
+  </div>
 </nav>
 
 <!-- Main Content -->
