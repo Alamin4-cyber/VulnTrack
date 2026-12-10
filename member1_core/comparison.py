@@ -1,3 +1,5 @@
+from django.db.models import Count
+
 from member2_assessment.models import VulnerabilityFinding
 from .models import AssetChange
 
@@ -46,3 +48,19 @@ def build_comparison_data(target, base_scan, compare_scan):
         f"{len(asset_new)} new / {len(asset_removed)} removed assets."
     )
     return data, summary
+
+# Q3 — Security score (0–100) for one scan. Defined heuristic, not an industry
+# standard: each finding deducts by severity (critical 25, high 15, medium 8,
+# low 3, info 0), floored at 0. Same formula is used for both scans so the
+# comparison delta is consistent.
+SCORE_WEIGHTS = {"critical": 25, "high": 15, "medium": 8, "low": 3, "info": 0}
+
+
+def security_score_for_scan(scan_id):
+    counts = {
+        r["severity"]: r["total"]
+        for r in VulnerabilityFinding.objects.filter(scan_id=scan_id)
+        .values("severity").annotate(total=Count("id"))
+    }
+    deduction = sum(SCORE_WEIGHTS.get(sev, 0) * n for sev, n in counts.items())
+    return max(0, 100 - deduction)

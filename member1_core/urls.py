@@ -27,4 +27,5 @@ urlpatterns = [
     path("comparisons/", views.comparison_list, name="comparison_list"),
     path("comparisons/new/", views.comparison_create, name="comparison_create"),
     path("comparisons/<int:pk>/", views.comparison_detail, name="comparison_detail"),
+    path("comparisons/<int:pk>/report/", views.comparison_report, name="comparison_report"),
 ]
