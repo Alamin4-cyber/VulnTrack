@@ -186,10 +186,22 @@ def execute_scan(scan_id):
         except Exception as e:
             _log(scan, f"Correlation error: {e}", "warning")
 
+        notification = None
         if scan.initiated_by_id:
-            Notification.objects.create(
+            notification = Notification.objects.create(
                 user=scan.initiated_by, title=f"Scan #{scan.id} completed",
                 message=scan.summary, level="success", link=f"/scans/{scan.id}/")
+
+        # Q2: email notification when the scan completed AND vulnerabilities were found
+        if count > 0 and scan.initiated_by_id:
+            from .email_notifications import send_scan_completed_email
+            sent_to = send_scan_completed_email(scan, count)
+            if sent_to:
+                _log(scan, f"Email notification sent to {sent_to}.", "success")
+                if notification is not None:
+                    notification.message = (
+                        f"{scan.summary} Email notification sent to {sent_to}.")
+                    notification.save(update_fields=["message"])
         return scan
     except Exception as exc:
         scan.status = "failed"
